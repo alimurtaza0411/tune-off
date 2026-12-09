@@ -1,10 +1,10 @@
 name: conll2003
 head: tok_cls
 num_labels: 9                       # IOB2 tags
-dataset: {id: eriktks/conll2003, config: null, revision: null}  # TODO(owner): pin revision
+dataset: {id: eriktks/conll2003, config: null, revision: ce85b39f9dd99f552d0739d456814e95fb6a39b0}  # refs/convert/parquet: main holds only a loading script
 subset_seed: 22
 min_freq: 1
-max_len: 128
+max_len: 128                        # longest sentence: 124 tokens (test)
 metric: entity_f1                   # seqeval, default (conlleval-compatible) mode
 floor: 0.0
 epsilon: 0.01
