@@ -7,5 +7,8 @@
 # These pins are UNVERIFIED until the day-1 Colab check. If they fail to build against Colab's
 # PyTorch, change them here in a pull request. After the first working session, commit that
 # session's `pip freeze` as requirements/colab-freeze.txt (the notebook writes it to Drive).
-causal-conv1d==1.5.0.post8
-mamba-ssm==2.2.4
+# Versions: mamba-ssm 2.2.x imports a name that transformers 5 removed, so it needs >= 2.3;
+# 2.3.1 is the last release without Mamba-3's extra dependencies. transformers 5 needs
+# PyTorch >= 2.6. Prebuilt wheels (no compiling) exist for PyTorch 2.6-2.8 on Python 3.11.
+causal-conv1d==1.6.0
+mamba-ssm==2.3.1
