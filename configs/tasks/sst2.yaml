@@ -1,7 +1,7 @@
 name: sst2
 head: seq_cls
 num_labels: 2
-dataset: {id: stanfordnlp/sst2, config: null, revision: null}   # TODO(owner): pin revision
+dataset: {id: stanfordnlp/sst2, config: null, revision: 8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb}
 holdout_fraction: 0.1       # official train -> 90% train pool / 10% validation
 holdout_seed: 11
 subset_seed: 12
