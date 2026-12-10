@@ -6,8 +6,8 @@ hyperparameter-tuning budget.
 COMS 4776 Neural Networks and Deep Learning, Columbia University, Fall 2026 · Mentor: Todd Morrill
 Team: Alimurtaza Mustafa Merchant · Rajvardhan Patil · Pranav Prabhat Sinha
 
-> **Status (v0.1.0):** the full pipeline runs end to end on CPU with synthetic debug tasks.
-> Still to do: the three real tasks (`sst2`, `conll2003`, `wikitext2`) and the analysis metrics.
+> **Status (v0.1.0):** the full pipeline and the three real tasks (`sst2`, `conll2003`, `wikitext2`) are
+> implemented. Next: the pilot and code freeze (v1.0.0), then the runs. Still to do: the analysis metrics.
 
 **Contents:** [Why](#why-this-project) · [The experiment](#the-experiment) · [Getting started](#getting-started) ·
 [Running experiments](#running-experiments) · [Code map](#how-the-code-is-organised) ·
