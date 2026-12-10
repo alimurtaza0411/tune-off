@@ -1,7 +1,7 @@
 name: wikitext2
 head: lm
 num_labels: null
-dataset: {id: Salesforce/wikitext, config: wikitext-2-v1, revision: null}  # TODO(owner): pin revision
+dataset: {id: Salesforce/wikitext, config: wikitext-2-v1, revision: b08601e04326c79dfdd32d625aee71d232d685c3}
 subset_seed: 32
 min_freq: 1
 max_len: 256                        # seq_len: chunks of 257 tokens -> 256 inputs + targets
