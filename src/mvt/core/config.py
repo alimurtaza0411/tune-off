@@ -50,8 +50,12 @@ class ExperimentConfig(_Strict):
     scales: list[str]
     archs: list[str]
     phases: PhaseCounts
+    phases_by_scale: dict[str, PhaseCounts] = {}  # per-scale overrides (schedule cuts)
     n_evals: int
     smoke: SmokeConfig
+
+    def phases_for(self, scale: str) -> PhaseCounts:
+        return self.phases_by_scale.get(scale, self.phases)
 
 
 # ---------------------------------------------------------------- base.yaml
@@ -259,6 +263,7 @@ def load_resolved_config(task: str, fraction: float, scale: str, arch: str) -> R
 
 
 RUNTIME_ONLY_FIELDS = ("results_root", "data_cache_dir", "device")
+COUNT_FIELDS = {"phases", "phases_by_scale"}
 
 
 def config_hash(cfg: ResolvedConfig) -> str:
@@ -267,7 +272,9 @@ def config_hash(cfg: ResolvedConfig) -> str:
     The hash identifies a CELL, so it covers both architectures' model and scale settings and
     is identical for the Transformer and Mamba trials of the same cell. The ``fp32_cells`` list
     enters only as this cell's effective precision, so switching one cell to fp32 does not
-    change the hash of any other cell.
+    change the hash of any other cell. Run counts (``phases``, ``phases_by_scale``) are left
+    out: they decide how many trials a cell gets, never how any one trial trains, so a schedule
+    cut keeps the trials already run.
     """
     base = cfg.base.model_dump(mode="json")
     base["runtime"] = {k: v for k, v in base["runtime"].items() if k not in RUNTIME_ONLY_FIELDS}
@@ -275,7 +282,7 @@ def config_hash(cfg: ResolvedConfig) -> str:
         "task_name": cfg.task_name,
         "fraction": cfg.fraction,
         "precision": cfg.precision,
-        "experiment": cfg.experiment.model_dump(mode="json"),
+        "experiment": cfg.experiment.model_dump(mode="json", exclude=COUNT_FIELDS),
         "base": base,
         "task": cfg.task.model_dump(mode="json", exclude={"fp32_cells"}),
         "models": {a: load_model_config(a).model_dump(mode="json") for a in MODEL_CONFIGS},

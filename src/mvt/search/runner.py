@@ -56,7 +56,7 @@ class CellRunner:
         self.root, self.owner = Path(results_root), owner
         self.cfgs = {a: load_resolved_config(task, fraction, scale, a) for a in archs}
         first = self.cfgs[archs[0]]
-        self.counts = counts or first.experiment.phases
+        self.counts = counts or first.experiment.phases_for(scale)
         self.enforce_rules = enforce_rules
         self.space = SearchSpace(first.search_space, first.task.batch_sizes)
         self.sobol_table = load_table(first.search_space)[: self.counts.sobol]

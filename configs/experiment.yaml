@@ -4,8 +4,13 @@ fractions: [0.25, 1.0]
 scales: [2m, 8m]            # run all 2m cells first (rehearsal), then all 8m cells
 archs: [transformer, mamba]
 
-# Runs per (cell, architecture): 32 Sobol + 24 TPE + 5 best + 5 default = 66
+# Runs per (cell, architecture): 32 Sobol + 24 TPE + 5 best + 5 default = 66 (the full design)
 phases: {sobol: 32, tpe: 24, replicates: 5}
+# Schedule cuts, applied after the pilot (README: "Compute"). All four pre-registered cuts:
+# TPE at 2m -> 0, replicates 5 -> 3, TPE 24 -> 16 at 8m, Sobol 32 -> 16 at 2m.
+phases_by_scale:
+  2m: {sobol: 16, tpe: 0, replicates: 3}    # 22 runs per architecture
+  8m: {sobol: 32, tpe: 16, replicates: 3}   # 54 runs per architecture
 n_evals: 20                 # validation points per run
 
 # `mvt smoke`: CPU end-to-end check on the synthetic debug tasks
