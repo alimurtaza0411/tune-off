@@ -78,8 +78,12 @@ class BiMixer(nn.Module):
         self.mixer = mixer
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
-        backward = reverse_padded(self.mixer(reverse_padded(x, lengths)), lengths)
-        return self.mixer(x) + backward
+        # Mixer(x) + Reverse(Mixer(Reverse(x))), computed as ONE mixer call on [x; Reverse(x)]:
+        # rows are independent, so this is the same function with half the kernel launches
+        # (short sentences make the mixer launch-bound).
+        b = x.shape[0]
+        y = self.mixer(torch.cat([x, reverse_padded(x, lengths)], dim=0))
+        return y[:b] + reverse_padded(y[b:], lengths)
 
 
 class MambaLayer(nn.Module):

@@ -105,3 +105,19 @@ def test_exact_non_embedding_param_counts(scale):
         counts[arch] = sc.expected_non_embedding
     t, m = counts["transformer"], counts["mamba"]
     assert abs(t - m) / max(t, m) < 0.03
+
+
+def test_bimixer_matches_its_definition():
+    """BiMixer runs both directions in one call; it must equal Mixer(x) + Rev(Mixer(Rev(x)))."""
+    from mvt.models.mamba import BiMixer, make_mixer, reverse_padded
+
+    torch.manual_seed(0)
+    mixer = make_mixer(32, load_model_config("mamba"), "ref")
+    x = torch.randn(3, 11, 32, requires_grad=True)
+    lengths = torch.tensor([11, 6, 2])
+    fused = BiMixer(mixer)(x, lengths)
+    (g_fused,) = torch.autograd.grad(fused.square().sum(), x)
+    plain = mixer(x) + reverse_padded(mixer(reverse_padded(x, lengths)), lengths)
+    (g_plain,) = torch.autograd.grad(plain.square().sum(), x)
+    torch.testing.assert_close(fused, plain, atol=1e-5, rtol=1e-5)
+    torch.testing.assert_close(g_fused, g_plain, atol=1e-5, rtol=1e-5)
