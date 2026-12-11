@@ -17,7 +17,9 @@ pytestmark = pytest.mark.gpu
 
 
 @pytest.fixture(autouse=True)
-def _require_gpu_and_kernels():
+def _require_gpu_and_kernels(_isolated_dirs, monkeypatch):
+    # conftest pins MVT_DEVICE=cpu for CPU tests; these tests must run trials on the GPU.
+    monkeypatch.setenv("MVT_DEVICE", "cuda")
     assert torch.cuda.is_available(), "pytest -m gpu needs a CUDA GPU"
     assert mamba_ssm_version(), f"mamba_ssm does not import: {mamba_ssm_import_error()}"
 
