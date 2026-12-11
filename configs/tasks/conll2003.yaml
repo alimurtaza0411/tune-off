@@ -9,4 +9,4 @@ metric: entity_f1                   # seqeval, default (conlleval-compatible) mo
 floor: 0.0
 epsilon: 0.01
 batch_sizes: [16, 32, 64, 128]      # sentences
-epochs: {25: 50, 100: 25}           # initial guess; the pilot calibrates it
+epochs: {25: 50, 100: 25}           # v1.0.0: kept after the pilot (README: "Pilot outcome")

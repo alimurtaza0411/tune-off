@@ -5,7 +5,7 @@ sobol:
   m: 5                      # 2^5 = 32 points
   table: sobol_32.csv
 params:
-  - {name: learning_rate,    type: float, low: 1.0e-5, high: 1.0e-2, log: true,  default: 1.0e-3}
+  - {name: learning_rate,    type: float, low: 1.0e-5, high: 1.0e-1, log: true,  default: 1.0e-3}   # high widened 1e-2 -> 1e-1 by the pilot rule
   - {name: warmup_fraction,  type: float, low: 0.0,    high: 0.1,    log: false, default: 0.05}
   - {name: weight_decay,     type: float, low: 1.0e-5, high: 0.3,    log: true,  default: 0.1}
   - {name: dropout,          type: float, low: 0.0,    high: 0.5,    log: false, default: 0.1}

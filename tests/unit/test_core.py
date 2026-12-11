@@ -5,7 +5,7 @@ import dataclasses
 import pandas as pd
 import pytest
 
-from mvt.core.config import load_resolved_config
+from mvt.core.config import PhaseCounts, load_resolved_config
 from mvt.core.results import (
     TrialResult,
     floored_score,
@@ -32,6 +32,16 @@ def test_config_hash_ignores_runtime_fields_and_arch(monkeypatch):
     monkeypatch.setenv("MVT_DATA_CACHE", "/another/place")
     assert load_resolved_config("debug_cls", 1.0, "tiny", "mamba").hash() == m.hash()
     assert load_resolved_config("debug_cls", 0.25, "tiny", "mamba").hash() != m.hash()
+
+
+def test_config_hash_ignores_run_counts():
+    cfg = load_resolved_config("debug_cls", 1.0, "tiny", "mamba")
+    fewer = PhaseCounts(sobol=16, tpe=0, replicates=3)
+    exp = cfg.experiment.model_copy(update={"phases_by_scale": {"tiny": fewer}})
+    cut = dataclasses.replace(cfg, experiment=exp)
+    assert cut.experiment.phases_for("tiny") == fewer
+    assert cut.experiment.phases_for("8m") == cfg.experiment.phases
+    assert cut.hash() == cfg.hash()
 
 
 def test_fp32_switch_changes_only_its_own_cell():

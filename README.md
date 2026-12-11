@@ -6,8 +6,8 @@ hyperparameter-tuning budget.
 COMS 4776 Neural Networks and Deep Learning, Columbia University, Fall 2026 · Mentor: Todd Morrill
 Team: Alimurtaza Mustafa Merchant · Rajvardhan Patil · Pranav Prabhat Sinha
 
-> **Status (v0.1.0):** the full pipeline and the three real tasks (`sst2`, `conll2003`, `wikitext2`) are
-> implemented. Next: the pilot and code freeze (v1.0.0), then the runs. Still to do: the analysis metrics.
+> **Status (v1.0.0, code freeze):** the pipeline, the three real tasks (`sst2`, `conll2003`, `wikitext2`) and the
+> pilot are done; the grid is running with the schedule cuts below. Still to do: the analysis metrics.
 
 **Contents:** [Why](#why-this-project) · [The experiment](#the-experiment) · [Getting started](#getting-started) ·
 [Running experiments](#running-experiments) · [Code map](#how-the-code-is-organised) ·
@@ -77,7 +77,9 @@ A **cell** is one task × data size × model size, which gives **12 cells**. Eve
 | `best` | 5 | Retrains the best setting found with 5 seeds, scored on test | Final test performance |
 | `default` | 5 | Retrains the shared default setting with the same 5 seeds | How much tuning helps |
 
-That is 66 runs per architecture per cell, and **1,584 runs** in total. All `2m` cells run first as a cheap rehearsal.
+That is 66 runs per architecture per cell in the full design. **v1.0.0 runs fewer** (see "If compute runs short"):
+22 at `2m` (16 Sobol + 3 best + 3 default) and 54 at `8m` (32 Sobol + 16 TPE + 3 + 3), **912 runs** in total. All
+`2m` cells run first as a cheap rehearsal.
 
 **Pairing is the core idea.** Sobol trial *i* uses identical hyperparameters **and** an identical random seed for
 both architectures. The architecture is then the only difference within each pair. The 32 Sobol settings come from
@@ -109,8 +111,8 @@ pip install --no-build-isolation -r requirements/colab.txt   # pinned mamba-ssm 
 ```
 
 Version pins: Optuna is pinned exactly, because TPE suggestions change between versions, and SciPy is pinned to a
-range. The Mamba pins in `requirements/colab.txt` are confirmed by the first Colab session, whose full `pip freeze`
-is then committed as `requirements/colab-freeze.txt`. Every result also records the PyTorch, `mamba_ssm` and Optuna
+range. The Mamba pins in `requirements/colab.txt` were confirmed by the first GPU session, whose full `pip freeze`
+is committed as `requirements/colab-freeze.txt`. Every result also records the PyTorch, `mamba_ssm` and Optuna
 versions it ran with.
 
 ## Running experiments
@@ -144,9 +146,9 @@ interrupted trial restarts, with the same seed.
 result can be traced to an exact commit. Pilot runs are exempt, and their results never block a cell.
 
 **Setup problems stop the run before any trial starts.** The task data is loaded and the Mamba kernels are checked
-first. A missing dataset or a broken install is reported once and is never recorded as 66 failed trials.
+first. A missing dataset or a broken install is reported once and is never recorded as a cell full of failed trials.
 
-**A cell is done** when `mvt status` shows 66/66 for both architectures, `mvt validate` passes, and the exported CSV
+**A cell is done** when `mvt status` shows the planned counts (`configs/experiment.yaml`) for both architectures, `mvt validate` passes, and the exported CSV
 is merged through a pull request. Commit only your own cells' CSVs, never the raw run folders.
 
 ## How the code is organised
@@ -223,7 +225,7 @@ Six training hyperparameters, with **the same search space for both architecture
 
 | Hyperparameter | Range | Default |
 |---|---|---|
-| Learning rate | 1e-5 to 1e-2 (log scale) | 1e-3 |
+| Learning rate | 1e-5 to 1e-1 (log scale; the pilot widened it from 1e-2) | 1e-3 |
 | Warmup fraction | 0 to 0.1 | 0.05 |
 | Weight decay | 1e-5 to 0.3 (log scale) | 0.1 |
 | Dropout | 0 to 0.5 | 0.1 |
@@ -264,9 +266,22 @@ and checks the best one at `2m`. Three pre-registered rules then apply once:
 
 Then the code is tagged **v1.0.0** and frozen. All real results must come from that version or an approved bug fix.
 
+**Pilot outcome (applied in v1.0.0):**
+
+- **Learning rate:** Mamba on WikiText-2 (100%) was best at 1e-2, the top edge, so the range now ends at 1e-1 for every
+  task and both architectures.
+- **Length:** rule 2 asked to double the epochs for 5 of the 6 (task, data size) pairs (all but WikiText-2 at 25%).
+  This was **not applied**: on the one GPU available, doubling cannot finish before the deadline (the `8m` Sobol phase
+  alone would take about 51 GPU-hours). The pilot's epochs stay. In their last 20% of training, good pilot runs
+  gained at most 0.24 accuracy points on SST-2 and 0.04 nats on WikiText-2, but up to 1.8 F1 for Mamba on CoNLL. The
+  analysis reports the share of runs still improving at the end, and the report lists this as a limitation.
+- **Sanity:** both architectures learn on every task.
+
 ### If compute runs short
 
 Cut in this order: TPE at `2m` → replicates 5 → 3 → TPE 24 → 16 at `8m` → Sobol 32 → 16 at `2m`.
+v1.0.0 applies all four (`phases_by_scale` in `configs/experiment.yaml`). Run counts are not part of the config hash,
+so a later cut keeps the trials already run.
 **Never** cut a task, a data size, the `8m` Sobol phase or the calibrated training length.
 
 ## Rules every contributor must keep
@@ -297,7 +312,7 @@ for language modelling.
 `cell_id` looks like `sst2-025-8m` (task, data percent, size). Each file records the hyperparameters, scores,
 validation curve, timings, memory, parameter counts and provenance: git commit, config hash, GPU and owner.
 `mvt export` flattens one cell into `results/{cell_id}.csv`. `mvt validate` checks that both architectures are
-present, complete counts (32/24/5/5), no duplicates, identical Sobol settings and seeds across architectures, one config version per cell, and no failed
+present, complete counts (per scale, from `configs/experiment.yaml`), no duplicates, identical Sobol settings and seeds across architectures, one config version per cell, and no failed
 trials.
 
 </details>
@@ -314,23 +329,23 @@ trials.
 ## Analysis
 
 The analysis reads only `results/*.csv`. `mvt.analysis.io.load_results()` already applies the inclusion rules: real
-phases only, failed runs dropped and counted, and every score floored. Main measurements use the 32 Sobol trials.
-Uncertainty comes from a paired bootstrap over the 32 Sobol indices, resampling the same indices for both
+phases only, failed runs dropped and counted, and every score floored. Main measurements use the Sobol trials (32 at `8m`, 16 at `2m`).
+Uncertainty comes from a paired bootstrap over the Sobol indices, resampling the same indices for both
 architectures.
 
 | Measure | Question it answers | Definition |
 |---|---|---|
-| Expected best, Best(n) | How good is the best of *n* random tries? (RQ1) | Dodge et al. (2019) formula over the 32 Sobol scores |
+| Expected best, Best(n) | How good is the best of *n* random tries? (RQ1) | Dodge et al. (2019) formula over the Sobol scores |
 | Gap(n) and flip budget | Who leads at budget *n*, and does the lead flip? (RQ1) | Best_Transformer(n) − Best_Mamba(n), with confidence intervals |
 | Robustness | How forgiving is the model? (RQ2) | Share of Sobol trials within ε of that model's best |
-| Importance | Which hyperparameters matter? (RQ2) | fANOVA on the 32 Sobol trials |
+| Importance | Which hyperparameters matter? (RQ2) | fANOVA on the Sobol trials |
 | Tunability | How much does tuning help? | Mean test score of `best` − mean of `default` |
 | Transfer, search check | Do settings and conclusions carry over? (RQ4) | Rank correlation of Sobol scores; Sobol-only vs. Sobol + TPE |
 
 <details>
 <summary><b>Exact formulas and reference test values</b></summary>
 
-- **Expected best:** sort the N = 32 scores ascending as s₍₁₎ ≤ … ≤ s₍N₎. Then Best(n) = Σᵢ s₍ᵢ₎ [(i/N)ⁿ − ((i−1)/N)ⁿ].
+- **Expected best:** sort the N Sobol scores (32 at `8m`, 16 at `2m`) ascending as s₍₁₎ ≤ … ≤ s₍N₎. Then Best(n) = Σᵢ s₍ᵢ₎ [(i/N)ⁿ − ((i−1)/N)ⁿ].
 - **Flip budget:** the smallest *n* at which Gap(n)'s 95% interval lies entirely on the opposite side of zero from some smaller *n*.
 - **Robustness:** also report it at ε/2 and 2ε, and on the 16 Sobol points with a mid-range learning rate.
 - **GPU-time axis:** plot Best against *n* × the mean trial time. This is valid only for runs on the CUDA Mamba kernels.

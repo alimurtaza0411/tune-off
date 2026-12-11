@@ -111,7 +111,10 @@ def cmd_validate(args: argparse.Namespace) -> int:
         return 1
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
     experiment = load_experiment()
-    problems = validate_frame(df, experiment.phases.expected(), experiment.archs)
+    problems = []
+    for scale, part in df.groupby(df["cell_id"].str.rsplit("-", n=1).str[-1]):
+        counts = experiment.phases_for(scale).expected()
+        problems += validate_frame(part, counts, experiment.archs)
     print("\n".join(problems) if problems else f"OK: {len(files)} cell file(s) valid")
     return 1 if problems else 0
 

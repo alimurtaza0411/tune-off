@@ -11,4 +11,4 @@ metric: accuracy
 floor: 0.5
 epsilon: 0.01
 batch_sizes: [32, 64, 128, 256]     # sentences
-epochs: {25: 16, 100: 8}            # initial guess; the pilot calibrates it
+epochs: {25: 16, 100: 8}            # v1.0.0: kept after the pilot (README: "Pilot outcome")
