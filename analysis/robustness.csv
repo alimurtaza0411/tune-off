@@ -1,0 +1,73 @@
+cell_id,task,fraction,scale,epsilon,subset,n_sobol,eps_mult,eps,series,value,lo,hi
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,0.5,0.024395,transformer,0.0625,0.0625,0.25
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,0.5,0.024395,mamba,0.0625,0.0625,0.25
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,0.5,0.024395,transformer - mamba,0.0,-0.125,0.125
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,1.0,0.04879,transformer,0.0625,0.0625,0.25
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,1.0,0.04879,mamba,0.125,0.0625,0.3125
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,1.0,0.04879,transformer - mamba,-0.0625,-0.1875,0.0
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,2.0,0.09758,transformer,0.125,0.0625,0.3125
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,2.0,0.09758,mamba,0.1875,0.0625,0.375
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,all,16,2.0,0.09758,transformer - mamba,-0.0625,-0.1875,0.0
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,0.5,0.024395,transformer,0.125,0.125,0.375
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,0.5,0.024395,mamba,0.125,0.125,0.375
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,0.5,0.024395,transformer - mamba,0.0,-0.125,0.25
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,1.0,0.04879,transformer,0.125,0.125,0.375
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,1.0,0.04879,mamba,0.25,0.125,0.625
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,1.0,0.04879,transformer - mamba,-0.125,-0.375,0.0
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,2.0,0.09758,transformer,0.25,0.125,0.625
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,2.0,0.09758,mamba,0.375,0.125,0.75
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,lr_mid,8,2.0,0.09758,transformer - mamba,-0.125,-0.375,0.0
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,0.5,0.024395,transformer,0.03125,0.03125,0.12578124999999574
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,0.5,0.024395,mamba,0.0625,0.03125,0.15625
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,0.5,0.024395,transformer - mamba,-0.03125,-0.09375,0.0625
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,1.0,0.04879,transformer,0.03125,0.03125,0.15625
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,1.0,0.04879,mamba,0.09375,0.03125,0.21875
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,1.0,0.04879,transformer - mamba,-0.0625,-0.15625,0.0625
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,2.0,0.09758,transformer,0.09375,0.03125,0.21875
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,2.0,0.09758,mamba,0.15625,0.0625,0.3125
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,all,32,2.0,0.09758,transformer - mamba,-0.0625,-0.1875,0.09375
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,0.5,0.024395,transformer,0.0625,0.0625,0.3125
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,0.5,0.024395,mamba,0.125,0.0625,0.3125
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,0.5,0.024395,transformer - mamba,-0.0625,-0.1875,0.125
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,1.0,0.04879,transformer,0.0625,0.0625,0.3125
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,1.0,0.04879,mamba,0.1875,0.0625,0.4375
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,1.0,0.04879,transformer - mamba,-0.125,-0.3125,0.125
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,2.0,0.09758,transformer,0.1875,0.0625,0.4390624999999915
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,2.0,0.09758,mamba,0.3125,0.125,0.5625
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,lr_mid,16,2.0,0.09758,transformer - mamba,-0.125,-0.375,0.1875
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,0.5,0.024395,transformer,0.125,0.0625,0.3125
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,0.5,0.024395,mamba,0.0625,0.0625,0.25
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,0.5,0.024395,transformer - mamba,0.0625,0.0,0.1875
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,1.0,0.04879,transformer,0.1875,0.0625,0.375
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,1.0,0.04879,mamba,0.125,0.0625,0.3125
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,1.0,0.04879,transformer - mamba,0.0625,-0.125,0.1875
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,2.0,0.09758,transformer,0.1875,0.0625,0.375
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,2.0,0.09758,mamba,0.25,0.0625,0.5
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,all,16,2.0,0.09758,transformer - mamba,-0.0625,-0.1875,0.0
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,0.5,0.024395,transformer,0.25,0.125,0.625
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,0.5,0.024395,mamba,0.125,0.125,0.375
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,0.5,0.024395,transformer - mamba,0.125,0.0,0.375
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,1.0,0.04879,transformer,0.375,0.125,0.75
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,1.0,0.04879,mamba,0.25,0.125,0.625
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,1.0,0.04879,transformer - mamba,0.125,-0.25,0.375
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,2.0,0.09758,transformer,0.375,0.125,0.75
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,2.0,0.09758,mamba,0.5,0.125,0.875
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,lr_mid,8,2.0,0.09758,transformer - mamba,-0.125,-0.375,0.0
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,0.5,0.024395,transformer,0.03125,0.03125,0.125
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,0.5,0.024395,mamba,0.0625,0.03125,0.1875
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,0.5,0.024395,transformer - mamba,-0.03125,-0.125,0.0625
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,1.0,0.04879,transformer,0.03125,0.03125,0.1875
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,1.0,0.04879,mamba,0.09375,0.03125,0.25
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,1.0,0.04879,transformer - mamba,-0.0625,-0.1875,0.09375
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,2.0,0.09758,transformer,0.09375,0.03125,0.25
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,2.0,0.09758,mamba,0.1875,0.09375,0.34375
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,all,32,2.0,0.09758,transformer - mamba,-0.09375,-0.21875,0.0625
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,0.5,0.024395,transformer,0.0625,0.0625,0.25
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,0.5,0.024395,mamba,0.125,0.0625,0.375
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,0.5,0.024395,transformer - mamba,-0.0625,-0.25,0.125
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,1.0,0.04879,transformer,0.0625,0.0625,0.375
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,1.0,0.04879,mamba,0.1875,0.0625,0.4375
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,1.0,0.04879,transformer - mamba,-0.125,-0.375,0.1875
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,2.0,0.09758,transformer,0.1875,0.0625,0.5
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,2.0,0.09758,mamba,0.375,0.1875,0.625
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,lr_mid,16,2.0,0.09758,transformer - mamba,-0.1875,-0.4375,0.125

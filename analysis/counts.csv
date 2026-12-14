@@ -1,0 +1,9 @@
+cell_id,arch,best,default,sobol,tpe
+wikitext2-025-2m,mamba,3,3,16,0
+wikitext2-025-2m,transformer,3,3,16,0
+wikitext2-025-8m,mamba,3,3,32,16
+wikitext2-025-8m,transformer,3,3,32,16
+wikitext2-100-2m,mamba,3,3,16,0
+wikitext2-100-2m,transformer,3,3,16,0
+wikitext2-100-8m,mamba,3,3,32,16
+wikitext2-100-8m,transformer,3,3,32,16

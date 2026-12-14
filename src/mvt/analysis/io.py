@@ -11,9 +11,11 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 
+from mvt.core.config import load_experiment
 from mvt.core.results import validate_frame
 from mvt.core.types import REAL_PHASES
 
@@ -31,16 +33,26 @@ def _expand(paths: str | Path | Iterable[str | Path]) -> list[Path]:
 
 def load_results(
     paths: str | Path | Iterable[str | Path] = "results",
-    expected: dict[str, int] | None = None,
+    expected: dict[str, int] | Literal["auto"] | None = None,
     archs: list[str] | None = None,
     strict: bool = True,
 ) -> pd.DataFrame:
+    """``expected="auto"``: check each scale against ``configs/experiment.yaml`` (both archs)."""
     files = _expand(paths)
     if not files:
         raise FileNotFoundError(f"No result CSVs found in {paths}")
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
 
-    problems = [p for p in validate_frame(df, expected, archs) if "failed trial" not in p]
+    if expected == "auto":
+        experiment = load_experiment()
+        archs = archs or experiment.archs
+        problems = []
+        for scale, part in df.groupby("scale"):
+            counts = experiment.phases_for(scale).expected()
+            problems += validate_frame(part, counts, archs)
+    else:
+        problems = validate_frame(df, expected, archs)
+    problems = [p for p in problems if "failed trial" not in p]
     if problems:
         message = "Result validation problems:\n  " + "\n  ".join(problems)
         if strict:

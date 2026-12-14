@@ -1,0 +1,9 @@
+cell_id,task,fraction,scale,epsilon,arch,n,still_improving,median_position
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,mamba,13,0.5384615384615384,1.0
+wikitext2-025-2m,wikitext2,0.25,2m,0.04879,transformer,15,0.6666666666666666,1.0
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,mamba,24,0.5,0.875
+wikitext2-025-8m,wikitext2,0.25,8m,0.04879,transformer,28,0.5357142857142857,1.0
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,mamba,14,0.7142857142857143,1.0
+wikitext2-100-2m,wikitext2,1.0,2m,0.04879,transformer,15,0.9333333333333333,1.0
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,mamba,25,0.72,1.0
+wikitext2-100-8m,wikitext2,1.0,8m,0.04879,transformer,27,0.8518518518518519,1.0
