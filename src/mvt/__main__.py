@@ -230,8 +230,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--boot", type=int, default=2000, help="bootstrap resamples")
     p.add_argument("--boot-fanova", type=int, default=200, help="bootstrap resamples for fANOVA")
     p.add_argument("--figures", action="store_true", help="also write PDF/PNG figures")
-    p.add_argument("--allow-incomplete", action="store_true",
-                   help="warn instead of failing on missing trials (for partial results)")
+    p.add_argument(
+        "--allow-incomplete",
+        action="store_true",
+        help="warn instead of failing on missing trials (for partial results)",
+    )
     p.set_defaults(fn=cmd_analyze)
 
     p = sub.add_parser("validate", help="check exported CSVs against the results contract")
