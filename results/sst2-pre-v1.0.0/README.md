@@ -33,6 +33,7 @@ The wider range changes the learning rate of every Sobol point, so these trials 
 
 - `sst2-*.csv`: every trial, written by `mvt export` (passes `mvt validate` at `6d8c990`)
 - `summarize.py`: reproduces the table above
+- `HYPERPARAMETERS.md`, `hyperparameters.py`: how much each hyperparameter mattered
 - `run.log`: VM log, including the failed first boots
 - `gcp_startup.sh`: installed the code and ran the grid; `gcp_copy_results.sh`: copied the results off the VM
 
