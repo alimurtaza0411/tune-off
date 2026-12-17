@@ -1,0 +1,5 @@
+cell_id,task,fraction,scale,robust_gap,robust_gap_lo,robust_gap_hi,lr_imp_gap,lr_imp_gap_lo,lr_imp_gap_hi,robust_supported,lr_imp_supported,C1_supported
+wikitext2-025-2m,wikitext2,0.25,2m,-0.0625,-0.1875,0.0,0.13423212295115738,-0.12218272608533759,0.6255928664217436,False,False,False
+wikitext2-025-8m,wikitext2,0.25,8m,-0.0625,-0.15625,0.0625,-0.13763029602637677,-0.548985713322861,0.018210283674754697,False,False,False
+wikitext2-100-2m,wikitext2,1.0,2m,0.0625,-0.125,0.1875,0.3005982996459874,-0.07250078227846163,0.703549251836248,False,False,False
+wikitext2-100-8m,wikitext2,1.0,8m,-0.0625,-0.1875,0.09375,-0.16990344467416918,-0.5513127839096889,0.017788542162830632,False,False,False

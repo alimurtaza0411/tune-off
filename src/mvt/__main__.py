@@ -100,7 +100,28 @@ def cmd_export(args: argparse.Namespace) -> int:
         present = {p.name for p in root.iterdir() if p.is_dir()} if root.exists() else set()
         cells = sorted(c for c in present if args.all or c.startswith(f"{args.task}-"))
     for cell in cells:
-        print(f"wrote {export_cell(root, cell, args.out)}")
+        try:
+            print(f"wrote {export_cell(root, cell, args.out)}")
+        except FileNotFoundError:
+            if args.cell:
+                raise
+            print(f"skip {cell}: no real-phase results yet")
+    return 0
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    from mvt.analysis import report, summary
+    from mvt.analysis.io import load_results
+
+    df = load_results(args.results, expected="auto", strict=not args.allow_incomplete)
+    tables = summary.analyze(df, n_boot=args.boot, n_boot_fanova=args.boot_fanova)
+    out = report.write(tables, args.out)
+    print(f"wrote {len(tables)} tables and summary.md to {out}")
+    if args.figures:
+        from mvt.analysis import figures
+
+        paths = figures.write_all(tables, Path(args.out) / "figures")
+        print(f"wrote {len(paths)} figure files to {Path(args.out) / 'figures'}")
     return 0
 
 
@@ -109,12 +130,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
     if not files:
         print(f"no CSV files in {args.path}")
         return 1
+    from mvt.analysis.io import validate_by_setup
+    from mvt.analysis.setups import setups_table
+
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
-    experiment = load_experiment()
-    problems = []
-    for scale, part in df.groupby(df["cell_id"].str.rsplit("-", n=1).str[-1]):
-        counts = experiment.phases_for(scale).expected()
-        problems += validate_frame(part, counts, experiment.archs)
+    problems = validate_by_setup(df, load_experiment().archs)
+    print("Checked against each task's own setup:")
+    print(setups_table(df).to_string(index=False))
     print("\n".join(problems) if problems else f"OK: {len(files)} cell file(s) valid")
     return 1 if problems else 0
 
@@ -202,6 +224,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="results")
     p.add_argument("--root")
     p.set_defaults(fn=cmd_export)
+
+    p = sub.add_parser("analyze", help="all analysis tables + summary.md from exported CSVs")
+    p.add_argument("--results", default="results", help="directory of exported cell CSVs")
+    p.add_argument("--out", default="analysis", help="output directory")
+    p.add_argument("--boot", type=int, default=2000, help="bootstrap resamples")
+    p.add_argument("--boot-fanova", type=int, default=200, help="bootstrap resamples for fANOVA")
+    p.add_argument("--figures", action="store_true", help="also write PDF/PNG figures")
+    p.add_argument(
+        "--allow-incomplete",
+        action="store_true",
+        help="warn instead of failing on missing trials (for partial results)",
+    )
+    p.set_defaults(fn=cmd_analyze)
 
     p = sub.add_parser("validate", help="check exported CSVs against the results contract")
     p.add_argument("--path", default="results")

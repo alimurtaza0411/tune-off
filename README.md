@@ -7,7 +7,9 @@ COMS 4776 Neural Networks and Deep Learning, Columbia University, Fall 2026 · M
 Team: Alimurtaza Mustafa Merchant · Rajvardhan Patil · Pranav Prabhat Sinha
 
 > **Status (v1.0.0, code freeze):** the pipeline, the three real tasks (`sst2`, `conll2003`, `wikitext2`) and the
-> pilot are done; the grid is running with the schedule cuts below. Still to do: the analysis metrics.
+> pilot are done. The analysis (`mvt analyze`) is implemented. The WikiText-2 grid is complete, with the schedule
+> cuts below: results in `results/wikitext2-*.csv`, tables and figures in `analysis/`. The SST-2 and CoNLL-2003
+> cells are added to `results/` as they are exported.
 
 **Contents:** [Why](#why-this-project) · [The experiment](#the-experiment) · [Getting started](#getting-started) ·
 [Running experiments](#running-experiments) · [Code map](#how-the-code-is-organised) ·
@@ -176,7 +178,7 @@ results/{cell}.csv ◀── mvt export ◀── one JSON file per trial ◀─
 | `notebooks/` | The Colab launcher (no experiment logic) |
 
 Entry point: `python -m mvt <command>`. Commands are `info`, `smoke`, `sobol --check`, `pilot`, `run`, `status`,
-`export` and `validate`.
+`export`, `validate` and `analyze`.
 
 ## Design decisions
 
@@ -328,6 +330,25 @@ trials.
 
 ## Analysis
 
+```bash
+python -m mvt export --all                  # results/{cell}.csv (cells without real results are skipped)
+python -m mvt analyze --figures             # analysis/*.csv, analysis/summary.md, analysis/figures/*.pdf
+```
+
+`analyze` computes every measure below, the support for C1, C2 and E1, the tunability, final test, search-check and
+training-length tables, and the figures (`--allow-incomplete` runs it on a grid that is still running). Code:
+`metrics.py` (formulas), `importance.py` (fANOVA), `summary.py` (tables and claims), `report.py`, `figures.py`.
+
+**Each task is analysed with its own setup.** A task's cells may come from a different commit than the other
+tasks'. That commit's `configs/` (read with `git show`) set the learning-rate range and the run counts that
+`mvt validate` and `mvt analyze` apply to those cells; nothing is copied by hand. Result files record commits by
+their original hash; [`results/commit-map.txt`](results/commit-map.txt) maps each to the same commit in the current
+history (the history was rewritten once to correct commit metadata; the code of every commit is unchanged). Models, training recipe, data,
+Sobol table and seeds must be the same; any other config difference is listed, never hidden. Both architectures of a
+cell always share one setup, so every comparison stays paired. Comparisons across cells (C2, E1, transfer) use only
+cells with the same learning-rate range, since only then does Sobol point *i* mean the same hyperparameters.
+`analysis/summary.md` opens with a table of each task's commit, learning-rate range and run counts.
+
 The analysis reads only `results/*.csv`. `mvt.analysis.io.load_results()` already applies the inclusion rules: real
 phases only, failed runs dropped and counted, and every score floored. Main measurements use the Sobol trials (32 at `8m`, 16 at `2m`).
 Uncertainty comes from a paired bootstrap over the Sobol indices, resampling the same indices for both
@@ -349,7 +370,9 @@ architectures.
 - **Flip budget:** the smallest *n* at which Gap(n)'s 95% interval lies entirely on the opposite side of zero from some smaller *n*.
 - **Robustness:** also report it at ε/2 and 2ε, and on the 16 Sobol points with a mid-range learning rate.
 - **GPU-time axis:** plot Best against *n* × the mean trial time. This is valid only for runs on the CUDA Mamba kernels.
-- **Bootstrap:** 2,000 resamples (200 for fANOVA), percentile 95% intervals, seed 0.
+- **Bootstrap:** 2,000 resamples (200 for fANOVA), percentile 95% intervals, seed 0. A comparison uses the Sobol
+  indices all its series share; across scales (E1, 2m vs. 8m transfer) that is the 16 indices of the `2m` cells.
+- **fANOVA:** main-effect share of variance, not normalised, so values are comparable across series.
 - **Test values:** scores [70, 80, 85, 90] give Best(1) = 81.25, Best(2) = 85.3125, Best(4) = 88.06640625. Robustness with ε = 6 is 0.5.
 
 </details>
