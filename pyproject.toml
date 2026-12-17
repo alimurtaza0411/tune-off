@@ -32,7 +32,7 @@ testpaths = ["tests"]
 addopts = "-ra -m 'not gpu and not data'"   # run GPU / data tests with -m gpu / -m data
 markers = [
   "gpu: needs a CUDA GPU with mamba_ssm installed (run on Colab)",
-  "data: downloads a real dataset (run by task owners)",
+  "data: downloads a real dataset",
 ]
 
 [tool.ruff]

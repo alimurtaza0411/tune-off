@@ -16,7 +16,7 @@ def get_task(name: str, config: TaskConfig) -> Task:
     discover("mvt.tasks")
     if name not in TASKS:
         raise NotImplementedError(
-            f"Task '{name}' is not implemented yet — see tasks/_template.py "
-            f'and the README section "Adding a task"'
+            f"Task '{name}' is not implemented yet — see tasks/base.py and an existing task "
+            f"such as tasks/sst2.py"
         )
     return TASKS.get(name)(config)

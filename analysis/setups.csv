@@ -1,0 +1,4 @@
+task,commit,cells,learning_rate,runs per arch (sobol/tpe/best/default),other config differences
+conll2003,7644ee5,4,1e-05 to 0.1,2m: 16/0/3/3; 8m: 32/16/3/3,none
+sst2,7cf552d,4,1e-05 to 0.01,2m: 32/24/5/5; 8m: 32/24/5/5,none
+wikitext2,7644ee5,4,1e-05 to 0.1,2m: 16/0/3/3; 8m: 32/16/3/3,none
