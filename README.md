@@ -8,8 +8,8 @@ Team: Alimurtaza Mustafa Merchant · Rajvardhan Patil · Pranav Prabhat Sinha
 
 > **Status (v1.0.0, code freeze):** the pipeline, the three real tasks (`sst2`, `conll2003`, `wikitext2`) and the
 > pilot are done. The analysis (`mvt analyze`) is implemented. The WikiText-2 grid is complete, with the schedule
-> cuts below: results in `results/wikitext2-*.csv`, tables and figures in `analysis/`. Each task owner runs and
-> commits the SST-2 and CoNLL-2003 cells.
+> cuts below: results in `results/wikitext2-*.csv`, tables and figures in `analysis/`. The SST-2 and CoNLL-2003
+> cells are added to `results/` as they are exported.
 
 **Contents:** [Why](#why-this-project) · [The experiment](#the-experiment) · [Getting started](#getting-started) ·
 [Running experiments](#running-experiments) · [Code map](#how-the-code-is-organised) ·
@@ -338,6 +338,16 @@ python -m mvt analyze --figures             # analysis/*.csv, analysis/summary.m
 `analyze` computes every measure below, the support for C1, C2 and E1, the tunability, final test, search-check and
 training-length tables, and the figures (`--allow-incomplete` runs it on a grid that is still running). Code:
 `metrics.py` (formulas), `importance.py` (fANOVA), `summary.py` (tables and claims), `report.py`, `figures.py`.
+
+**Each task is analysed with its own setup.** A task's cells may come from a different commit than the other
+tasks'. That commit's `configs/` (read with `git show`) set the learning-rate range and the run counts that
+`mvt validate` and `mvt analyze` apply to those cells; nothing is copied by hand. Result files record commits by
+their original hash; [`results/commit-map.txt`](results/commit-map.txt) maps each to the same commit in the current
+history (the history was rewritten once to correct commit metadata; the code of every commit is unchanged). Models, training recipe, data,
+Sobol table and seeds must be the same; any other config difference is listed, never hidden. Both architectures of a
+cell always share one setup, so every comparison stays paired. Comparisons across cells (C2, E1, transfer) use only
+cells with the same learning-rate range, since only then does Sobol point *i* mean the same hyperparameters.
+`analysis/summary.md` opens with a table of each task's commit, learning-rate range and run counts.
 
 The analysis reads only `results/*.csv`. `mvt.analysis.io.load_results()` already applies the inclusion rules: real
 phases only, failed runs dropped and counted, and every score floored. Main measurements use the Sobol trials (32 at `8m`, 16 at `2m`).

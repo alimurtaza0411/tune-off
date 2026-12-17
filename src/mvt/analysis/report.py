@@ -35,6 +35,15 @@ def markdown(t: dict[str, pd.DataFrame]) -> str:
         f"{t['counts'].attrs.get('n_failed', 0)}.\n",
     ]
 
+    if "setups" in t and not t["setups"].empty:
+        out.append("## Setup of each task\n")
+        out.append(
+            "Each task's cells are analysed with the learning-rate range and run counts of the "
+            "commit that produced them. Comparisons across cells (C2, E1, transfer) use only "
+            "cells with the same learning-rate range.\n"
+        )
+        out.append(md_table(t["setups"]))
+
     out.append("## Trials per cell\n")
     out.append(md_table(t["counts"]))
 
@@ -116,7 +125,7 @@ def markdown(t: dict[str, pd.DataFrame]) -> str:
         md_table(t["adequacy"], ["cell_id", "arch", "n", "still_improving", "median_position"])
     )
     if not t["search_check"].empty:
-        out.append("## Search-strategy check (8m: Sobol vs. Sobol + TPE)\n")
+        out.append("## Search-strategy check (cells with a TPE phase: Sobol vs. Sobol + TPE)\n")
         out.append(md_table(t["search_check"]))
     return "\n".join(out)
 

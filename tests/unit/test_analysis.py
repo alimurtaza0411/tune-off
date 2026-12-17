@@ -155,3 +155,24 @@ def test_analyze_synthetic_grid():
     assert set(t["transfer"]["kind"]) == {"scale", "fraction"}
     adequacy = t["adequacy"]
     assert adequacy["still_improving"].between(0, 1).all()
+
+
+def test_cells_with_different_lr_ranges_are_not_compared(monkeypatch):
+    """25% and 100% cells from setups with different ranges: no C2 and no fraction transfer
+    (Sobol index i would mean different learning rates), but every within-cell result stays."""
+    from mvt.analysis import setups
+
+    frozen = setups.setup_for(None, "wikitext2")
+    ranges = {"a": frozen.lr_range, "b": (frozen.lr_range[0] / 10, frozen.lr_range[1])}
+
+    def fake_setup_for(commit, task):
+        return setups.Setup(commit, ranges[commit], frozen.experiment, ())
+
+    monkeypatch.setattr(setups, "setup_for", fake_setup_for)
+    df = synthetic_grid()
+    df["git_commit"] = np.where(df["fraction"] == 0.25, "a", "b")
+    t = analyze(df, n_boot=50, n_boot_fanova=2)
+    assert t["claim_c2"].empty
+    assert set(t["transfer"]["kind"]) == {"scale"}
+    assert len(t["claim_c1"]) == 4 and len(t["claim_e1"]) == 4
+    assert set(t["setups"]["commit"]) == {"a", "b"}

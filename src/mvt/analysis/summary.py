@@ -6,6 +6,11 @@ floored ``score``). Output: a dict of tidy DataFrames, written by ``mvt analyze`
 Pairing: a comparison uses the Sobol indices that ALL its series have (normally all of them:
 32 at 8m, 16 at 2m). Comparisons across scales (E1, 2m-vs-8m transfer) use the 16 shared
 indices; the first 16 Sobol points are a balanced set on their own.
+
+Setups: each cell is analysed with its own setup (``setups.py``: the learning-rate range and run
+counts of the commit that produced it). Comparisons ACROSS cells (C2, E1, transfer) are made
+only between cells with the same learning-rate range, because only then does Sobol index i
+mean the same hyperparameters in both.
 """
 
 from __future__ import annotations
@@ -31,6 +36,7 @@ from mvt.analysis.metrics import (
     sign_of_ci,
     spearman,
 )
+from mvt.analysis.setups import Setup, cell_setups, setups_table
 from mvt.core.config import load_search_space
 from mvt.search.sobol import load_table
 
@@ -47,8 +53,10 @@ class Data:
     df: pd.DataFrame
     sobol: dict[tuple[str, str], pd.DataFrame] = field(default_factory=dict)
     meta: dict[str, dict] = field(default_factory=dict)
+    setups: dict[str, Setup] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        self.setups = cell_setups(self.df)
         for cell, g in self.df.groupby("cell_id"):
             first = g.iloc[0]
             self.meta[cell] = {
@@ -72,6 +80,16 @@ class Data:
 
     def has(self, *keys: tuple[str, str]) -> bool:
         return all(k in self.sobol for k in keys)
+
+    def lr_range(self, cell: str) -> tuple[float, float]:
+        return self.setups[cell].lr_range
+
+    def same_setup(self, *cells: str) -> bool:
+        """True if the cells share a learning-rate range (Sobol index i = same hyperparameters)."""
+        same = len({self.lr_range(c) for c in cells}) == 1
+        if not same:
+            log.info("not compared (different learning-rate ranges): %s", ", ".join(cells))
+        return same
 
     def common(self, *keys: tuple[str, str], limit: int | None = None) -> list[int]:
         idx = set.intersection(*(set(self.sobol[k].index) for k in keys))
@@ -204,8 +222,8 @@ def importance_tables(
         for key in (kt, km):
             trials = d.sobol[key].loc[ix]
             params, scores = imp.hparam_rows(trials), trials["score"].to_numpy(dtype=float)
-            point = imp.fanova(params, scores, task)
-            boots[key] = imp.boot_fanova(params, scores, task, idx)
+            point = imp.fanova(params, scores, task, d.lr_range(cell))
+            boots[key] = imp.boot_fanova(params, scores, task, idx, d.lr_range(cell))
             for p in imp.PARAMS:
                 rows.append(
                     {
@@ -268,7 +286,7 @@ def claim_c2(d: Data, n_boot: int) -> pd.DataFrame:
     for task, scale in sorted({(m["task"], m["scale"]) for m in d.meta.values()}):
         c25, c100 = d.cell(task, 0.25, scale), d.cell(task, 1.0, scale)
         keys = [(c, a) for c in (c100, c25) for a in ARCHS]
-        if c25 is None or c100 is None or not d.has(*keys):
+        if c25 is None or c100 is None or not d.has(*keys) or not d.same_setup(c25, c100):
             continue
         ix = d.common(*keys)
         ns = budgets(len(ix), powers_of_two=True)
@@ -302,7 +320,7 @@ def claim_e1(d: Data, n_boot: int, n_boot_fanova: int) -> pd.DataFrame:
     for task, fraction in sorted({(m["task"], m["fraction"]) for m in d.meta.values()}):
         c2, c8 = d.cell(task, fraction, "2m"), d.cell(task, fraction, "8m")
         keys = [(c, a) for c in (c8, c2) for a in ARCHS]
-        if c2 is None or c8 is None or not d.has(*keys):
+        if c2 is None or c8 is None or not d.has(*keys) or not d.same_setup(c2, c8):
             continue
         ix = d.common(*keys)
         idx = bootstrap_indices(len(ix), n_boot)
@@ -335,9 +353,10 @@ def claim_e1(d: Data, n_boot: int, n_boot_fanova: int) -> pd.DataFrame:
             for a in ARCHS:
                 trials = d.sobol[(c, a)].loc[ix]
                 params, sc = imp.hparam_rows(trials), trials["score"].to_numpy(dtype=float)
+                lr_range = d.lr_range(c)
                 per[a] = (
-                    imp.fanova(params, sc, task)["learning_rate"],
-                    imp.boot_fanova(params, sc, task, fidx)["learning_rate"].to_numpy(),
+                    imp.fanova(params, sc, task, lr_range)["learning_rate"],
+                    imp.boot_fanova(params, sc, task, fidx, lr_range)["learning_rate"].to_numpy(),
                 )
             lr_point[c] = per["mamba"][0] - per["transformer"][0]
             lr_boot[c] = per["mamba"][1] - per["transformer"][1]
@@ -450,7 +469,7 @@ def transfer_table(d: Data) -> pd.DataFrame:
     metas = d.meta.items()
 
     def add(kind: str, a: tuple[str, str], b: tuple[str, str]) -> None:
-        if d.has(a, b):
+        if d.has(a, b) and d.same_setup(a[0], b[0]):
             ix = d.common(a, b)
             rows.append(
                 {
@@ -489,7 +508,7 @@ def analyze(
     df: pd.DataFrame, n_boot: int = N_BOOT, n_boot_fanova: int = imp.N_BOOT_FANOVA
 ) -> dict[str, pd.DataFrame]:
     d = Data(df)
-    out: dict[str, pd.DataFrame] = {}
+    out: dict[str, pd.DataFrame] = {"setups": setups_table(df)}
     out["expected_best"] = expected_best_table(d, n_boot)
     out["gap"], out["flip"] = gap_tables(d, n_boot)
     out["robustness"] = robustness_table(d, n_boot)

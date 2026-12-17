@@ -130,12 +130,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
     if not files:
         print(f"no CSV files in {args.path}")
         return 1
+    from mvt.analysis.io import validate_by_setup
+    from mvt.analysis.setups import setups_table
+
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
-    experiment = load_experiment()
-    problems = []
-    for scale, part in df.groupby(df["cell_id"].str.rsplit("-", n=1).str[-1]):
-        counts = experiment.phases_for(scale).expected()
-        problems += validate_frame(part, counts, experiment.archs)
+    problems = validate_by_setup(df, load_experiment().archs)
+    print("Checked against each task's own setup:")
+    print(setups_table(df).to_string(index=False))
     print("\n".join(problems) if problems else f"OK: {len(files)} cell file(s) valid")
     return 1 if problems else 0
 

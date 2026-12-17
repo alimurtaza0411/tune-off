@@ -13,6 +13,7 @@ from functools import cache
 import numpy as np
 import optuna
 import pandas as pd
+from optuna.distributions import FloatDistribution
 from optuna.importance import FanovaImportanceEvaluator, get_param_importances
 
 from mvt.core.config import load_search_space, load_task_config
@@ -30,8 +31,12 @@ PARAMS = [
 
 
 @cache
-def _distributions(task: str) -> dict:
-    return SearchSpace(load_search_space(), load_task_config(task).batch_sizes).distributions()
+def _distributions(task: str, lr_range: tuple[float, float] | None = None) -> dict:
+    """The search space the trials were drawn from; ``lr_range`` is that setup's own range."""
+    dists = SearchSpace(load_search_space(), load_task_config(task).batch_sizes).distributions()
+    if lr_range is not None:
+        dists["learning_rate"] = FloatDistribution(*lr_range, log=True)
+    return dists
 
 
 def hparam_rows(trials: pd.DataFrame) -> list[dict]:
@@ -45,12 +50,17 @@ def hparam_rows(trials: pd.DataFrame) -> list[dict]:
     return rows
 
 
-def fanova(params: list[dict], scores: np.ndarray, task: str) -> dict[str, float]:
+def fanova(
+    params: list[dict],
+    scores: np.ndarray,
+    task: str,
+    lr_range: tuple[float, float] | None = None,
+) -> dict[str, float]:
     """Main-effect importance per hyperparameter; all NaN if the scores are constant."""
     scores = np.asarray(scores, dtype=float)
     if np.ptp(scores) == 0:
         return {p: float("nan") for p in PARAMS}
-    dists = _distributions(task)
+    dists = _distributions(task, lr_range)
     study = optuna.create_study(direction="maximize")
     study.add_trials(
         [
@@ -66,10 +76,16 @@ def fanova(params: list[dict], scores: np.ndarray, task: str) -> dict[str, float
     return {p: float(imp.get(p, 0.0)) for p in PARAMS}
 
 
-def boot_fanova(params: list[dict], scores: np.ndarray, task: str, idx: np.ndarray) -> pd.DataFrame:
+def boot_fanova(
+    params: list[dict],
+    scores: np.ndarray,
+    task: str,
+    idx: np.ndarray,
+    lr_range: tuple[float, float] | None = None,
+) -> pd.DataFrame:
     """Importance for every bootstrap resample (rows of ``idx`` index into params/scores)."""
     scores = np.asarray(scores, dtype=float)
-    out = [fanova([params[i] for i in row], scores[row], task) for row in idx]
+    out = [fanova([params[i] for i in row], scores[row], task, lr_range) for row in idx]
     return pd.DataFrame(out, columns=PARAMS)
 
 
